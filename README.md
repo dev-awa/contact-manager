@@ -21,8 +21,11 @@ A simple command-line contact management tool built with Python to practice core
 
 ## Project Structure
 contact-manager/
+
 ├── contact_manager.py   # Main application logic
+
 ├── data.json            # Auto-generated file for storing contacts
+
 └── README.md
 
 ## Future Improvements
