@@ -1,4 +1,4 @@
-# List to store all contacts (each contact is a dictionary) 
+# List to store all contacts (each contact is a dictionary)
 contacts = []
 
 def add_contact():
@@ -15,7 +15,7 @@ def add_contact():
         "phone": phone,
         "email": email
     }
-    
+
     # Append the new contact to the global list
     contacts.append(contact)
     print("Contact added successfully!")
@@ -29,10 +29,47 @@ def view_contacts():
     if not contacts:
         print("No contacts found.")
         return
-    
+
     # Enumerate through contacts starting from index 1 for user readability
     for index, contact in enumerate(contacts, start=1):
         print(f"{index}. Name: {contact['name']}, Phone: {contact['phone']}, Email: {contact['email']}")
+
+def search_contact():
+    """
+    Search for a contact by name (case-insensitive).
+    Display full details if found, otherwise show an error message.
+    """
+    search_name = input("Enter name to search: ").strip().lower()
+
+    # Loop through all contacts to find a match
+    found = False
+    for contact in contacts:
+        if contact['name'].lower() == search_name:
+            print(f"Found: Name: {contact['name']}, Phone: {contact['phone']}, Email: {contact['email']}")
+            found = True
+            break  # Stop searching after first match (assuming unique names)
+
+    if not found:
+        print("Contact not found.")
+
+def delete_contact():
+    """
+    Delete a contact by name (case-insensitive).
+    If found, remove it from the list and confirm.
+    If not found, show an error message.
+    """
+    delete_name = input("Enter name to delete: ").strip().lower()
+
+    # Loop through contacts with index to know which one to delete
+    for index, contact in enumerate(contacts):
+        if contact['name'].lower() == delete_name:
+            # Remove the contact using pop(index)
+            removed = contacts.pop(index)
+            print(f"Contact '{removed['name']}' deleted successfully!")
+            return  # Exit function after successful deletion
+
+    # If loop finishes without finding a match
+    print("Contact not found.")
 
 def main():
     """
@@ -45,17 +82,17 @@ def main():
         print("3. Search Contact")
         print("4. Delete Contact")
         print("5. Exit")
-        
+
         choice = input("Enter your choice (1-5): ")
-        
+
         if choice == "1":
-            print("Add Contact - Coming soon!")
+            add_contact()
         elif choice == "2":
-            print("View Contacts - Coming soon!")
+            view_contacts()
         elif choice == "3":
-            print("Search Contact - Coming soon!")
+            search_contact()
         elif choice == "4":
-            print("Delete Contact - Coming soon!")
+            delete_contact()
         elif choice == "5":
             print("Goodbye!")
             break
