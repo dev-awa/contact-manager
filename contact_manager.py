@@ -17,6 +17,7 @@ def load_contacts():
             return json.load(file)
     except (json.JSONDecodeError, FileNotFoundError):
         # If file is corrupted or empty, return empty list
+        print("Warning: Data file was corrupted. Starting fresh.")
         return []
 
 def save_contacts(contacts):
@@ -27,14 +28,53 @@ def save_contacts(contacts):
     with open(DATA_FILE, "w", encoding="utf-8") as file:
         json.dump(contacts, file, indent=4, ensure_ascii=False)
 
+def validate_phone(phone):
+    """
+    Validate phone number: must be numeric and at least 10 digits.
+    Returns True if valid, False otherwise.
+    """
+    return phone.isdigit() and len(phone) >= 10
+
+def validate_email(email):
+    """
+    Validate email: must contain '@' and '.' (simple check).
+    Returns True if valid, False otherwise.
+    """
+    return "@" in email and '.' in email
+
+def get_valid_phone():
+    """
+    Keep asking user for a phone number until a valid one is entered.
+    """
+    while True:
+        phone = input("Enter phone (at least 10 digits): ").strip()
+        if validate_phone(phone):
+            return phone
+        print("Invalid phone number. Please enter at least 10 digits (numbers only).")
+
+def get_valid_email():
+    """
+    Keep asking user for an email until a valid one is entered.
+    """
+    while True:
+        email = input("Enter email (must contain @ and .): ").strip()
+        if validate_email(email):
+            return email
+        print("Invalid email format. Please enter a valid email (e.g, name@domin.com).")
+
 def add_contact(contacts):
     """
-    Prompt user for contact details and add to the contacts list.
+    Prompt user for contact details with validation.
     Auto-saves after adding.
     """
-    name = input("Enter name: ")
-    phone = input("Enter phone: ")
-    email = input("Enter email: ")
+    name = input("Enter name: ").strip()
+    # Prevent empty names
+    while not name:
+        print("Name cannot be empty.")
+        name = input("Enter name: ").strip()
+
+    phone = get_valid_phone()
+    email = get_valid_email()
 
     contact = {
         "name": name,
@@ -44,7 +84,7 @@ def add_contact(contacts):
     
     contacts.append(contact)
     save_contacts(contacts) # Save immediately after adding
-    print("Contact added successfully!")
+    print(f"Contact '{name}' added successfully!")
 
 def view_contacts(contacts):
     """
@@ -56,9 +96,10 @@ def view_contacts(contacts):
         print("No contacts found.")
         return
 
+    print("\nContact List:")    
     # Enumerate through contacts starting from index 1 for user readability
     for index, contact in enumerate(contacts, start=1):
-        print(f"{index}. Name: {contact['name']}, Phone: {contact['phone']}, Email: {contact['email']}")
+        print(f"{index}. Name: {contact['name']} | Phone: {contact['phone']} | Email: {contact['email']}")
 
 def search_contact(contacts):
     """
@@ -67,6 +108,10 @@ def search_contact(contacts):
     """
     search_name = input("Enter name to search: ").strip().lower()
 
+    if not search_name:
+        print("Search term cannot be empty.")
+        return
+    
     # Loop through all contacts to find a match
     found = False
     for contact in contacts:
@@ -76,16 +121,20 @@ def search_contact(contacts):
             break  # Stop searching after first match (assuming unique names)
 
     if not found:
-        print("Contact not found.")
+        print(f"Contact '{search_name}' not found.")
 
 def delete_contact(contacts):
     """
     Delete a contact by name (case-insensitive).
-    If found, remove it from the list and confirm.
+    If found, remove it from the list and auto-save.
     If not found, show an error message.
     """
     delete_name = input("Enter name to delete: ").strip().lower()
 
+    if not delete_name:
+        print("Deletion term cannot be empty.")
+        return
+    
     # Loop through contacts with index to know which one to delete
     for index, contact in enumerate(contacts):
         if contact['name'].lower() == delete_name:
@@ -96,7 +145,7 @@ def delete_contact(contacts):
             return  # Exit function after successful deletion
 
     # If loop finishes without finding a match
-    print("Contact not found.")
+    print(f"Contact '{delete_name}' not found.")
 
 def main():
     """
@@ -115,6 +164,11 @@ def main():
 
         choice = input("Enter your choice (1-5): ")
 
+        # Enhanced menu validation
+        if choice not in ["1", "2", "3", "4", "5"]:
+            print("Invalid choice. Please enter a number between 1 and 5.")
+            continue # Go back to the beginning of the loop
+        
         if choice == "1":
             add_contact(contacts)
         elif choice == "2":
@@ -126,8 +180,6 @@ def main():
         elif choice == "5":
             print("Goodbye!")
             break
-        else:
-            print("Invalid choice. Please enter a number between 1 and 5.")
 
 # Standard Python boilerplate: run main only if this file is executed directly
 if __name__ == "__main__":
